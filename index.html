@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fdf6ec">
+<title>もじもじロワイヤル</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main id="app">
+
+  <!-- ロビー -->
+  <section id="screen-lobby" class="screen">
+    <div class="title-wrap">
+      <div id="title-mascots" aria-hidden="true"></div>
+      <h1 class="title">もじもじ<br>ロワイヤル</h1>
+      <p class="subtitle">ことばをかくして、1文字ずつ当て合う<br>2〜6人のネット対戦ワードゲーム</p>
+    </div>
+
+    <div class="card">
+      <label class="field-label" for="name-input">なまえ</label>
+      <input id="name-input" type="text" maxlength="12" placeholder="なまえを入力" autocomplete="off">
+      <button id="btn-create" class="btn btn-primary btn-big">部屋を作る</button>
+      <div class="join-row">
+        <input id="code-input" type="text" maxlength="8" placeholder="ルームコード" autocomplete="off" autocapitalize="characters">
+        <button id="btn-join" class="btn btn-secondary">部屋に入る</button>
+      </div>
+      <p id="lobby-status" class="status" role="status"></p>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">1人練習（CPUと対戦）</h2>
+      <div class="practice-grid">
+        <label>CPUの数
+          <select id="practice-cpu-count">
+            <option value="1">1</option>
+            <option value="2" selected>2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+          </select>
+        </label>
+        <label>CPUの強さ
+          <select id="practice-strength">
+            <option value="weak">よわい</option>
+            <option value="normal" selected>ふつう</option>
+            <option value="strong">つよい</option>
+          </select>
+        </label>
+        <label>お題
+          <select id="practice-topic"></select>
+        </label>
+      </div>
+      <button id="btn-practice" class="btn btn-accent btn-big">練習をはじめる</button>
+    </div>
+
+    <details class="card howto">
+      <summary>遊び方</summary>
+      <ol>
+        <li>お題に沿った2〜7文字の言葉を、みんなに内緒で決めます。</li>
+        <li>順番に、五十音から1文字を選んで攻撃します。その文字を使っている人は、その位置が公開されます（自分も対象！自爆に注意）。</li>
+        <li>誰かに当たれば、もう1回だけ連続攻撃できます（1手番で最大2回）。</li>
+        <li>全ての文字が公開されたら脱落。最後まで残った人の勝ちです。全員同時脱落なら攻撃した人の勝ち！</li>
+        <li>濁点・半濁点は清音に、小さい文字は大きい文字に直して登録されます（例: ぱんだ → はんた）。</li>
+      </ol>
+    </details>
+  </section>
+
+  <!-- 部屋 -->
+  <section id="screen-room" class="screen hidden">
+    <h2 class="screen-title">部屋</h2>
+    <div class="card" id="room-code-card">
+      <p class="room-code-label">ルームコード</p>
+      <p id="room-code" class="room-code">------</p>
+      <button id="btn-copy-invite" class="btn btn-secondary">招待URLをコピー</button>
+      <p class="hint">友達にコードかURLを伝えてね</p>
+    </div>
+    <div class="card">
+      <h3 class="card-title">参加者 <span id="player-count"></span></h3>
+      <ul id="player-list" class="player-list"></ul>
+    </div>
+    <div class="card" id="host-controls">
+      <h3 class="card-title">部屋の設定（ホスト）</h3>
+      <div class="practice-grid">
+        <label>お題
+          <select id="room-topic"></select>
+        </label>
+        <label>CPUの強さ
+          <select id="room-strength">
+            <option value="weak">よわい</option>
+            <option value="normal" selected>ふつう</option>
+            <option value="strong">つよい</option>
+          </select>
+        </label>
+      </div>
+      <label class="field-label" for="room-custom-topic">自由お題（入力すると優先）</label>
+      <input id="room-custom-topic" type="text" maxlength="30" placeholder="例: すきなたべもの" autocomplete="off">
+      <button id="btn-add-cpu" class="btn btn-secondary">CPUを追加</button>
+      <button id="btn-start" class="btn btn-primary btn-big">ゲーム開始</button>
+      <p class="hint">2人以上で開始できます</p>
+    </div>
+    <p id="room-waiting" class="status hidden">ホストの開始を待っています…</p>
+    <button id="btn-leave-room" class="btn btn-ghost">部屋を出る</button>
+  </section>
+
+  <!-- 言葉入力 -->
+  <section id="screen-word" class="screen hidden">
+    <h2 class="screen-title">言葉を決めよう</h2>
+    <div class="card">
+      <p class="topic-label">お題</p>
+      <p id="word-topic" class="topic-value"></p>
+      <label class="field-label" for="word-input">お題に沿った2〜7文字の言葉（ひらがな・カタカナ）</label>
+      <input id="word-input" type="text" maxlength="14" placeholder="例: ぱんだ" autocomplete="off">
+      <p id="word-preview" class="word-preview"></p>
+      <button id="btn-commit" class="btn btn-primary btn-big">この言葉で決定</button>
+      <p class="hint">言葉は自分の端末だけに保存され、他の人には見えません</p>
+    </div>
+    <div class="card">
+      <h3 class="card-title">入力状況</h3>
+      <ul id="commit-list" class="player-list"></ul>
+    </div>
+  </section>
+
+  <!-- 対戦 -->
+  <section id="screen-battle" class="screen hidden">
+    <div class="battle-head">
+      <p class="battle-topic">お題: <span id="battle-topic"></span></p>
+      <p id="turn-banner" class="turn-banner"></p>
+    </div>
+    <div id="battle-players" class="battle-players"></div>
+    <div class="card board-card">
+      <div id="attack-board" class="attack-board"></div>
+    </div>
+    <div class="card log-card">
+      <h3 class="card-title">攻撃ログ</h3>
+      <ul id="battle-log" class="battle-log"></ul>
+    </div>
+    <button id="btn-leave-battle" class="btn btn-ghost">退出する（脱落扱い）</button>
+  </section>
+
+  <!-- 結果 -->
+  <section id="screen-result" class="screen hidden">
+    <div id="result-mascot" aria-hidden="true"></div>
+    <h2 id="result-title" class="screen-title"></h2>
+    <div class="card">
+      <h3 class="card-title">みんなの言葉</h3>
+      <ul id="result-list" class="result-list"></ul>
+      <p class="hint">✓ は、登録したハッシュと攻撃履歴の両方に一致した印です</p>
+    </div>
+    <button id="btn-rematch" class="btn btn-primary btn-big hidden">もう一度（部屋に戻る）</button>
+    <p id="result-waiting" class="status hidden">ホストの操作を待っています…</p>
+    <button id="btn-back-lobby" class="btn btn-ghost">ロビーへ戻る</button>
+  </section>
+
+  <footer class="footer">
+    <span>もじもじロワイヤル</span>
+    <span id="build-label">build 2026-12-19.1</span>
+    <button id="btn-diag" class="btn-diag" type="button">診断ログ</button>
+  </footer>
+  <div id="diag-panel" class="diag-panel hidden">
+    <textarea id="diag-text" readonly rows="8"></textarea>
+    <button id="btn-diag-copy" class="btn btn-secondary">ログをコピー</button>
+  </div>
+  <p id="toast" class="toast hidden" role="status"></p>
+</main>
+
+<script src="vendor/peerjs.min.js"></script>
+<script src="js/game-core.js"></script>
+<script src="js/topics.js"></script>
+<script src="js/cpu.js"></script>
+<script src="js/protocol.js"></script>
+<script src="js/transport.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
